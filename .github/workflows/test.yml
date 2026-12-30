@@ -25,7 +25,7 @@ jobs:
           docker run -d --name joget -p 8080:8080 --add-host host.docker.internal:host-gateway \
             -e JAVA_OPTS="$options -Dautomatio.apiUrl=http://host.docker.internal:9900 -Dautomatio.lookEveryMs=500" $image
           mkdir jars
-          docker exec joget sh -c 'cd /opt/joget/apache-tomcat*/webapps/jw/WEB-INF/lib && tar c wflow-*.jar' | tar x -C jars
+          docker exec joget sh -c 'cd /opt/joget/apache-tomcat*/webapps/jw/WEB-INF/lib && tar c wflow-*.jar json-[0-9]*.jar' | tar x -C jars
       - name: Build
         run: mvn -B -q package -Djoget.version="$(e2e/install-joget-jars.sh jars)" && ls -l target/*.jar && unzip -p target/*.jar META-INF/MANIFEST.MF
       - name: Install it in Joget and run a process

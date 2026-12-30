@@ -85,9 +85,10 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.json</groupId>
+            <!-- Joget changes a part of org.json in wflow-core, so its own json jar has to go with it. -->
+            <groupId>org.joget</groupId>
             <artifactId>json</artifactId>
-            <version>20231013</version>
+            <version>${joget.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
