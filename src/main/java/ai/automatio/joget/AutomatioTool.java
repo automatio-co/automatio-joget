@@ -1,6 +1,5 @@
 package ai.automatio.joget;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import org.joget.apps.app.model.AppDefinition;
@@ -56,9 +55,9 @@ public class AutomatioTool extends DefaultApplicationPlugin {
         WorkflowAssignment assignment = (WorkflowAssignment) properties.get("workflowAssignment");
         String apiUrl = System.getProperty("automatio.apiUrl", "https://automatio.ai/api/v1");
         long lookEveryMs = Long.getLong("automatio.lookEveryMs", 5000);
-        // One step of a process has one activity ID, so a step that Joget repeats does not start a second task.
-        String idempotencyKey = "joget-" + (assignment == null ? UUID.randomUUID().toString()
-                : UUID.nameUUIDFromBytes((assignment.getActivityId() + "\n" + text(properties, "goal")).getBytes(StandardCharsets.UTF_8)).toString());
+        // Random on purpose: activity IDs count up from 1 in every installation, so two servers that share a key
+        // would get each other's answers.
+        String idempotencyKey = "joget-" + UUID.randomUUID();
 
         AutomatioClient client = new AutomatioClient(apiUrl, text(properties, "apiKey"), Math.min(2000, lookEveryMs));
         Map<String, String> output = new Action(client, name -> text(properties, name), lookEveryMs).run(idempotencyKey);

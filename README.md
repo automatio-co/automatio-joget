@@ -44,7 +44,7 @@ A new Automatio account starts with 1,000 free credits, no card needed. Each cal
 - While a step waits, the person who submitted the form waits too. For a long job use **Start a task and go on**, and read the answer in a later step with **Get a task that was started**.
 - When the waiting time is over, **Status** is `running` and the task goes on in Automatio.
 - When the agent has a question, **Status** is `awaiting_input`. Answer it with the link to the task.
-- A step that Joget repeats does not start a second task.
+- A task start is repeated after a network error without starting a second task. The other actions are not repeated after a server error, because the first call may have been paid.
 - The answers are written by an AI and can be wrong or incomplete.
 
 ## Data

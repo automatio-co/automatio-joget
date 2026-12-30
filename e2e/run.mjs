@@ -41,7 +41,7 @@ for (;;) {
 }
 
 const browser = await chromium.launch({ channel: "chrome" });
-const page = await browser.newPage({ viewport: { width: 1360, height: 850 } });
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 const shot = (name) => page.screenshot({ path: `${out}${name}.png` });
 try {
 	await page.goto(`${base}/login`);
@@ -97,11 +97,18 @@ try {
 	// The settings, as a person sees them.
 	await page.goto(`${base}/console/app/supplier_check/1/process/builder`, { waitUntil: "load" });
 	await page.waitForTimeout(6000);
+	await page.getByText("Disable Hints").click({ timeout: 5000 }).catch(() => {});
 	await shot("process");
-	await page.getByText("Ask the Automatio agent").first().click({ force: true }).catch((error) => console.log(error.message));
+	await page.locator(".node:visible, .process-node:visible, div:visible").getByText("Ask the Automatio agent", { exact: true }).first().click({ force: true });
+	await page.waitForTimeout(3000);
+	await page.getByText("Mapping", { exact: true }).last().click();
 	await page.waitForTimeout(4000);
-	await shot("step");
-	console.log((await page.content()).match(/id="[^"]*(prop|config|mapping)[^"]*"/gi)?.slice(0, 60).join(" "));
+	await shot("settings");
+	for (const [name, title] of [["form", "Store in a form"], ["variables", "Store in workflow variables"]]) {
+		await page.getByText(title, { exact: true }).last().scrollIntoViewIfNeeded().catch((error) => console.log(error.message.slice(0, 200)));
+		await page.waitForTimeout(1500);
+		await shot(`settings-${name}`);
+	}
 	console.log("all steps passed");
 } catch (error) {
 	await shot("failure");
