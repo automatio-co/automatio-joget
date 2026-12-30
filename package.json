@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Test of the plugin in a real Joget. The plugin itself is built with Maven.",
+  "devDependencies": { "playwright": "1.56.1" }
+}

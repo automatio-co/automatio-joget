@@ -1,0 +1,44 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  joget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { joget: [9.1.4, 8.2.15] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Start Joget ${{ matrix.joget }}
+        run: |
+          image=jogetworkflow/joget-community:${{ matrix.joget }}
+          docker pull -q $image
+          options=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $image | sed -n 's/^JAVA_OPTS=//p')
+          docker run -d --name joget -p 8080:8080 --add-host host.docker.internal:host-gateway \
+            -e JAVA_OPTS="$options -Dautomatio.apiUrl=http://host.docker.internal:9900 -Dautomatio.lookEveryMs=500" $image
+          mkdir jars
+          docker exec joget sh -c 'cd /opt/joget/apache-tomcat*/webapps/jw/WEB-INF/lib && tar c wflow-*.jar' | tar x -C jars
+      - name: Build
+        run: mvn -B -q package -Djoget.version="$(e2e/install-joget-jars.sh jars)" && ls -l target/*.jar && unzip -p target/*.jar META-INF/MANIFEST.MF
+      - name: Install it in Joget and run a process
+        run: |
+          python3 e2e/make_app.py supplier_check.jwa
+          npm install --no-audit --no-fund && npx playwright install --with-deps chromium-headless-shell
+          node e2e/run.mjs target/automatio-joget-*.jar supplier_check.jwa
+      - if: always()
+        run: docker logs joget 2>&1 | grep -iE 'automatio|exception|error' | tail -40; docker exec joget sh -c 'tail -n 60 /opt/joget/apache-tomcat*/logs/joget.log' || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: joget-${{ matrix.joget }}
+          path: |
+            e2e/out/
+            target/automatio-joget-*.jar

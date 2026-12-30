@@ -1,0 +1,245 @@
+[
+  {
+    "title": "Automatio",
+    "properties": [
+      {
+        "name": "apiKey",
+        "label": "API key",
+        "type": "password",
+        "description": "Create it at https://automatio.ai/integrations?tab=api-keys. Tick Agent runs for tasks, and Data tools for search and page reading. Leave it empty here when the key is set for the whole app under Plugin Default Properties."
+      },
+      {
+        "name": "action",
+        "label": "Action",
+        "type": "selectbox",
+        "value": "runTask",
+        "required": "True",
+        "options": [
+          {
+            "value": "runTask",
+            "label": "Run a task and wait for the answer"
+          },
+          {
+            "value": "startTask",
+            "label": "Start a task and go on"
+          },
+          {
+            "value": "getTask",
+            "label": "Get a task that was started"
+          },
+          {
+            "value": "searchWeb",
+            "label": "Search the web"
+          },
+          {
+            "value": "readPage",
+            "label": "Read a web page"
+          }
+        ]
+      },
+      {
+        "name": "goal",
+        "label": "Task",
+        "type": "textarea",
+        "rows": "6",
+        "required": "True",
+        "description": "Describe the job in plain words. Hash variables such as #form.supplier.name# are filled in before the task is sent.",
+        "control_field": "action",
+        "control_value": "runTask|startTask",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "waitMinutes",
+        "label": "Wait up to (minutes)",
+        "type": "textfield",
+        "value": "5",
+        "regex_validation": "^[0-9]{1,2}$",
+        "validation_message": "A whole number from 0 to 60.",
+        "description": "0 to 60. The process waits this long. After that the status is running and the task goes on in Automatio.",
+        "control_field": "action",
+        "control_value": "runTask",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "conversationId",
+        "label": "Continue task",
+        "type": "textfield",
+        "description": "Optional. The ID of an earlier task, to go on in the same conversation.",
+        "control_field": "action",
+        "control_value": "runTask|startTask",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "model",
+        "label": "Model",
+        "type": "textfield",
+        "description": "Optional. The ID of an AI model. Empty: the default model of your account.",
+        "control_field": "action",
+        "control_value": "runTask|startTask",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "taskId",
+        "label": "Task ID",
+        "type": "textfield",
+        "required": "True",
+        "description": "The task ID that Start a task has stored.",
+        "control_field": "action",
+        "control_value": "getTask",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "query",
+        "label": "Search",
+        "type": "textfield",
+        "required": "True",
+        "control_field": "action",
+        "control_value": "searchWeb",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "country",
+        "label": "Country",
+        "type": "textfield",
+        "description": "Optional. Two letters, for example de.",
+        "control_field": "action",
+        "control_value": "searchWeb",
+        "control_use_regex": "true"
+      },
+      {
+        "name": "url",
+        "label": "Page address",
+        "type": "textfield",
+        "required": "True",
+        "description": "A public page, starting with https://",
+        "control_field": "action",
+        "control_value": "readPage",
+        "control_use_regex": "true"
+      }
+    ]
+  },
+  {
+    "title": "Store in a form",
+    "properties": [
+      {
+        "name": "formDefId",
+        "label": "Form",
+        "type": "selectbox",
+        "options_ajax": "[CONTEXT_PATH]/web/json/console/app[APP_PATH]/forms/options"
+      },
+      {
+        "name": "formMapping",
+        "label": "Fields",
+        "type": "grid",
+        "columns": [
+          {
+            "key": "field",
+            "label": "Form field",
+            "options_ajax_on_change": "formDefId",
+            "options_ajax": "[CONTEXT_PATH]/web/json/console/app[APP_PATH]/form/columns/options"
+          },
+          {
+            "key": "output",
+            "label": "Value",
+            "options": [
+              {
+                "value": "answer",
+                "label": "Answer (task, search or page text)"
+              },
+              {
+                "value": "status",
+                "label": "Status (completed, running, failed ...)"
+              },
+              {
+                "value": "error",
+                "label": "Error or note"
+              },
+              {
+                "value": "taskId",
+                "label": "Task ID"
+              },
+              {
+                "value": "link",
+                "label": "Link to the task"
+              },
+              {
+                "value": "creditsSpent",
+                "label": "Credits spent"
+              },
+              {
+                "value": "title",
+                "label": "Page title"
+              },
+              {
+                "value": "results",
+                "label": "Search results as JSON"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "storeRecordId",
+        "label": "Record ID",
+        "type": "textfield",
+        "description": "Empty: the record of the running process."
+      }
+    ]
+  },
+  {
+    "title": "Store in workflow variables",
+    "properties": [
+      {
+        "name": "variableMapping",
+        "label": "Workflow variables",
+        "type": "grid",
+        "description": "Use status to choose the next step of the process. Long answers belong in a form field.",
+        "columns": [
+          {
+            "key": "variable",
+            "label": "Workflow variable",
+            "options_ajax": "[CONTEXT_PATH]/web/json/console/app[APP_PATH]/workflowVariable/options"
+          },
+          {
+            "key": "output",
+            "label": "Value",
+            "options": [
+              {
+                "value": "answer",
+                "label": "Answer (task, search or page text)"
+              },
+              {
+                "value": "status",
+                "label": "Status (completed, running, failed ...)"
+              },
+              {
+                "value": "error",
+                "label": "Error or note"
+              },
+              {
+                "value": "taskId",
+                "label": "Task ID"
+              },
+              {
+                "value": "link",
+                "label": "Link to the task"
+              },
+              {
+                "value": "creditsSpent",
+                "label": "Credits spent"
+              },
+              {
+                "value": "title",
+                "label": "Page title"
+              },
+              {
+                "value": "results",
+                "label": "Search results as JSON"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
