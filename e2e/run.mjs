@@ -94,10 +94,14 @@ try {
 	assert.equal(bodies[1].query, "Müller \"Pumpen\" & Söhne head office, task completed");
 	assert.equal(seen.filter((one) => one.call === "POST /agent").length, 2, "every task is started once");
 
-	// The settings, as a person sees them.
+	console.log("all actions passed");
+
+	// Pictures of the settings, for the listing.
+	if (!process.env.PICTURES) process.exit(0);
 	await page.goto(`${base}/console/app/supplier_check/1/process/builder`, { waitUntil: "load" });
 	await page.waitForTimeout(6000);
-	await page.getByText("Disable Hints").click({ timeout: 5000 }).catch(() => {});
+	await page.getByText("Disable Hints").last().click({ force: true, timeout: 5000 }).catch((error) => console.log(error.message.slice(0, 300)));
+	await page.waitForTimeout(1500);
 	await shot("process");
 	await page.locator(".node:visible, .process-node:visible, div:visible").getByText("Ask the Automatio agent", { exact: true }).first().click({ force: true });
 	await page.waitForTimeout(3000);
@@ -109,7 +113,6 @@ try {
 		await page.waitForTimeout(1500);
 		await shot(`settings-${name}`);
 	}
-	console.log("all steps passed");
 } catch (error) {
 	await shot("failure");
 	console.error(await page.locator("body").innerText().then((text) => text.slice(0, 1500), () => ""));

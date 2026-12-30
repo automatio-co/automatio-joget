@@ -29,6 +29,8 @@ jobs:
       - name: Build
         run: mvn -B -q package -Djoget.version="$(e2e/install-joget-jars.sh jars)" && ls -l target/*.jar && unzip -p target/*.jar META-INF/MANIFEST.MF
       - name: Install it in Joget and run a process
+        env:
+          PICTURES: ${{ startsWith(matrix.joget, '9') && '1' || '' }}
         run: |
           python3 e2e/make_app.py supplier_check.jwa
           npm install --no-audit --no-fund
