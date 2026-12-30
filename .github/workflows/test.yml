@@ -31,7 +31,7 @@ jobs:
       - name: Install it in Joget and run a process
         run: |
           python3 e2e/make_app.py supplier_check.jwa
-          npm install --no-audit --no-fund && npx playwright install --with-deps chromium-headless-shell
+          npm install --no-audit --no-fund
           node e2e/run.mjs target/automatio-joget-*.jar supplier_check.jwa
       - if: always()
         run: docker logs joget 2>&1 | grep -iE 'automatio|exception|error' | tail -40; docker exec joget sh -c 'tail -n 60 /opt/joget/apache-tomcat*/logs/joget.log' || true

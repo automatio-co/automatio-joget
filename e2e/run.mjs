@@ -40,7 +40,7 @@ for (;;) {
 	await new Promise((done) => setTimeout(done, 3000));
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: 1360, height: 850 } });
 const shot = (name) => page.screenshot({ path: `${out}${name}.png` });
 try {
