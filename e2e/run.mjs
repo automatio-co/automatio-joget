@@ -59,7 +59,7 @@ try {
 	}
 
 	const api = async (path, fields = {}) => {
-		const response = await fetch(`${base}/json/${path}`, { method: "POST", body: new URLSearchParams({ j_username: "admin", j_password: "admin", ...fields }) });
+		const response = await fetch(`${base}/json/${path}`, { method: "POST", headers: { referer: base }, body: new URLSearchParams({ j_username: "admin", j_password: "admin", ...fields }) });
 		const text = await response.text();
 		assert(response.ok, `${path}: ${response.status} ${text.slice(0, 300)}`);
 		return text ? JSON.parse(text) : {};
@@ -98,6 +98,10 @@ try {
 	await page.goto(`${base}/console/app/supplier_check/1/process/builder`, { waitUntil: "load" });
 	await page.waitForTimeout(6000);
 	await shot("process");
+	await page.getByText("Ask the Automatio agent").first().click({ force: true }).catch((error) => console.log(error.message));
+	await page.waitForTimeout(4000);
+	await shot("step");
+	console.log((await page.content()).match(/id="[^"]*(prop|config|mapping)[^"]*"/gi)?.slice(0, 60).join(" "));
 	console.log("all steps passed");
 } catch (error) {
 	await shot("failure");
